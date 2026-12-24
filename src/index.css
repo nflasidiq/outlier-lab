@@ -1,8 +1,32 @@
 @import "tailwindcss";
 
+@theme {
+  --color-ol-bg: #0f0f0f;
+  --color-ol-surface: #181818;
+  --color-ol-surface-2: #212121;
+  --color-ol-border: #303030;
+  --color-ol-text: #f1f1f1;
+  --color-ol-muted: #aaaaaa;
+  --color-ol-red: #ff0000;
+  --color-ol-red-btn: #e00000;
+  --color-ol-pink: #ff4d6d;
+  --color-ol-yellow: #ffc107;
+}
+
 body {
-  margin: 0;
+  min-width: 320px;
   min-height: 100vh;
-  background: #0f0f0f;
-  color: #f1f1f1;
+  margin: 0;
+  background: var(--color-ol-bg);
+  color: var(--color-ol-text);
+  font-family:
+    system-ui,
+    -apple-system,
+    "Segoe UI",
+    Roboto,
+    sans-serif;
+}
+
+button {
+  font: inherit;
 }
