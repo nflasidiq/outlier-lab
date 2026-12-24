@@ -1,16 +1,96 @@
-# React + Vite
+# Outlier Lab
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Outlier Lab membantu membandingkan performa video YouTube dari kumpulan link yang kamu tempel. Aplikasi menghitung median views, memberi Viral Score, lalu menyarankan pola video berdasarkan aturan sederhana.
 
-Currently, two official plugins are available:
+> **Paste Link, Tau Yang Viral**
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Fitur
 
-## React Compiler
+- Menganalisis link video YouTube di tab **Long Video** dan **Shorts Video**.
+- Mengenali format link `watch`, `youtu.be`, `shorts`, `live`, dan `embed`.
+- Menghapus link duplikat, memberi tahu link yang tidak valid, serta menangani video yang tidak bisa ditarik.
+- Menampilkan median, rata-rata views, Viral Score, label performa, dan rekomendasi.
+- Mengurutkan tabel berdasarkan tanggal, views, atau skor.
+- Menyalin ringkasan hasil dan mencoba analisis kembali.
+- Menampilkan peringatan jika sampel sedikit atau video mungkin masuk ke tab yang keliru.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Cara kerja
 
-## Expanding the ESLint configuration
+1. Tempel link video YouTube. Link duplikat dibuang dan link yang tidak valid diberi tahu.
+2. Frontend mengirim ID video ke endpoint `/api/videos`.
+3. Cloudflare Pages Function mengambil data dari YouTube Data API v3. API key hanya disimpan sebagai secret di server.
+4. Browser menghitung median, Viral Score, label, dan rekomendasi. Hasil tidak disimpan di server.
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+Viral Score membandingkan views sebuah video dengan median views dari video yang kamu tempel. Rekomendasi menggunakan kata kunci judul dan aturan durasi; aplikasi ini **tidak menggunakan AI untuk menganalisis video**.
+
+## Teknologi
+
+- React dengan JavaScript
+- Vite
+- Tailwind CSS
+- Cloudflare Pages Functions
+- YouTube Data API v3
+- Vitest
+
+## Menjalankan secara lokal
+
+Pastikan Node.js dan npm sudah terpasang, lalu jalankan:
+
+```bash
+git clone https://github.com/nflasidiq/outlier-lab.git
+cd outlier-lab
+npm install
+```
+
+Buat file `.dev.vars` di folder utama proyek, lalu isi dengan API key YouTube milikmu:
+
+```env
+YOUTUBE_API_KEY=ISI_API_KEY_KAMU_DI_SINI
+```
+
+Jangan masukkan API key ke kode frontend, README, atau Git. File `.dev.vars` sudah masuk `.gitignore`.
+
+Jalankan Pages Function lokal di terminal pertama:
+
+```bash
+npm run build
+npx wrangler pages dev dist --port 8788
+```
+
+Biarkan proses tersebut tetap berjalan. Buka terminal kedua, lalu jalankan Vite:
+
+```bash
+npm run dev
+```
+
+Buka alamat lokal yang ditampilkan Vite, biasanya `http://localhost:5173/`. Vite meneruskan permintaan `/api` ke Pages Function lokal di port `8788`.
+
+## Perintah pemeriksaan
+
+```bash
+npm test
+npm run lint
+npm run build
+```
+
+## Deployment ke Cloudflare Pages
+
+Hubungkan repository ini ke Cloudflare Pages dan gunakan:
+
+- **Build command:** `npm run build`
+- **Output directory:** `dist`
+- **Environment variable:** `YOUTUBE_API_KEY`, disimpan sebagai **Secret**
+
+Setelah deployment tersedia, tambahkan URL aplikasi di bagian ini.
+
+## Keterbatasan
+
+- Median hanya dihitung dari link yang ditempel, bukan seluruh video dalam sebuah channel.
+- Video lama berpeluang memiliki views lebih banyak; umur video belum dinormalisasi.
+- Hasil dari kurang dari lima video kurang andal.
+- Rekomendasi berbasis aturan dan kata kunci, jadi judul yang ambigu bisa dikenali dengan kurang tepat.
+- Belum ada login, database, atau penyimpanan hasil.
+
+## Yang dipelajari
+
+Proyek ini dibuat dengan bantuan GitHub Copilot. Pengembangannya mencakup penggunaan API proxy agar API key tetap di server, fungsi hitung yang bisa diuji, median sebagai pembanding yang lebih tahan terhadap video ekstrem, serta penanganan respons API yang tidak lengkap.
