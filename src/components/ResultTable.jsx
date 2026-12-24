@@ -39,7 +39,7 @@ export default function ResultTable({ rows, missing }) {
     <section aria-label="Daftar hasil video">
       <h2 className="mb-3 text-sm font-semibold text-ol-muted">Hasil video</h2>
       <div className="overflow-x-auto rounded-xl border border-ol-border">
-        <table className="w-full min-w-[700px] border-collapse text-left text-sm">
+        <table className="w-full min-w-175 border-collapse text-left text-sm">
           <thead className="bg-ol-surface-2 text-xs uppercase text-ol-muted">
             <tr>
               <th scope="col" className="px-3 py-3 font-semibold">

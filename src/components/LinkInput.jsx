@@ -13,6 +13,7 @@ export default function LinkInput({
   onAnalyze,
   isLoading = false,
   statusMessage = "",
+  textareaRef,
 }) {
   const { valid } = parseLinks(rawText);
   const isEmpty = rawText.trim().length === 0;
@@ -26,6 +27,7 @@ export default function LinkInput({
       </label>
       <textarea
         id={`${tab}-links`}
+        ref={textareaRef}
         aria-labelledby={labelId}
         aria-describedby={countId}
         rows={8}
@@ -37,6 +39,11 @@ export default function LinkInput({
       <p id={countId} aria-live="polite" className="mt-2 text-sm text-ol-muted">
         {valid.length} link terdeteksi
       </p>
+      {isEmpty && (
+        <p className="mt-3 text-sm text-ol-muted">
+          Tip: paste video dari channel yang sama supaya hasilnya lebih akurat.
+        </p>
+      )}
       <button
         type="button"
         disabled={isEmpty || isLoading}
