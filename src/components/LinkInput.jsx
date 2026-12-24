@@ -34,7 +34,7 @@ export default function LinkInput({
         value={rawText}
         onChange={(event) => onRawTextChange(event.target.value)}
         placeholder={PLACEHOLDERS[tab]}
-        className="max-h-72 min-h-48 w-full resize-y rounded-lg border border-ol-border bg-ol-surface-2 p-4 text-sm leading-6 text-ol-text placeholder:text-ol-muted/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ol-pink"
+        className="max-h-72 min-h-48 w-full resize-y rounded-lg border border-ol-border bg-ol-surface-2 p-4 text-sm leading-6 text-ol-text placeholder:text-ol-muted/80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ol-pink"
       />
       <p id={countId} aria-live="polite" className="mt-2 text-sm text-ol-muted">
         {valid.length} link terdeteksi

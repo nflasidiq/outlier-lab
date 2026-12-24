@@ -1,6 +1,6 @@
 @import "tailwindcss";
 
-:root {
+@theme {
   --color-ol-bg: #0f0f0f;
   --color-ol-surface: #181818;
   --color-ol-surface-2: #212121;
