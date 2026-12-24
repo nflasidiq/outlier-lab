@@ -1,6 +1,10 @@
 import { useState } from "react";
 import Header from "./components/Header.jsx";
 import LinkInput from "./components/LinkInput.jsx";
+import NoticeList from "./components/NoticeList.jsx";
+import RecommendationCard from "./components/RecommendationCard.jsx";
+import ResultTable from "./components/ResultTable.jsx";
+import SummaryCards from "./components/SummaryCards.jsx";
 import Tabs from "./components/Tabs.jsx";
 import { getApiErrorMessage } from "./lib/api.js";
 import useAnalysis from "./hooks/useAnalysis.js";
@@ -39,9 +43,27 @@ function App() {
             }
           />
           {tabs.long.result && (
-            <pre className="mt-6 overflow-x-auto rounded-lg bg-ol-bg p-4 text-xs text-ol-text">
-              {JSON.stringify(tabs.long.result, null, 2)}
-            </pre>
+            <div className="mt-6 space-y-6">
+              <NoticeList
+                notices={tabs.long.result.notices}
+                invalid={tabs.long.result.invalid}
+              />
+              {tabs.long.result.stats.count > 0 && (
+                <>
+                  <SummaryCards stats={tabs.long.result.stats} />
+                  <RecommendationCard
+                    recommendation={tabs.long.result.recommendation}
+                  />
+                </>
+              )}
+              {(tabs.long.result.rows.length > 0 ||
+                tabs.long.result.missing.length > 0) && (
+                <ResultTable
+                  rows={tabs.long.result.rows}
+                  missing={tabs.long.result.missing}
+                />
+              )}
+            </div>
           )}
         </div>
       </section>
@@ -69,9 +91,27 @@ function App() {
             }
           />
           {tabs.shorts.result && (
-            <pre className="mt-6 overflow-x-auto rounded-lg bg-ol-bg p-4 text-xs text-ol-text">
-              {JSON.stringify(tabs.shorts.result, null, 2)}
-            </pre>
+            <div className="mt-6 space-y-6">
+              <NoticeList
+                notices={tabs.shorts.result.notices}
+                invalid={tabs.shorts.result.invalid}
+              />
+              {tabs.shorts.result.stats.count > 0 && (
+                <>
+                  <SummaryCards stats={tabs.shorts.result.stats} />
+                  <RecommendationCard
+                    recommendation={tabs.shorts.result.recommendation}
+                  />
+                </>
+              )}
+              {(tabs.shorts.result.rows.length > 0 ||
+                tabs.shorts.result.missing.length > 0) && (
+                <ResultTable
+                  rows={tabs.shorts.result.rows}
+                  missing={tabs.shorts.result.missing}
+                />
+              )}
+            </div>
           )}
         </div>
       </section>
