@@ -130,11 +130,14 @@ describe("getApiErrorMessage", () => {
     expect(getApiErrorMessage(code)).toBe(message);
   });
 
-  it("uses a safe generic message for unknown error codes", () => {
-    expect(getApiErrorMessage("UNKNOWN_CODE")).toBe(
-      "Server lagi sibuk. Coba lagi sebentar lagi.",
-    );
-  });
+  it.each(["UNKNOWN_CODE", "constructor"])(
+    "uses a safe generic message for unknown error code %s",
+    (code) => {
+      expect(getApiErrorMessage(code)).toBe(
+        "Server lagi sibuk. Coba lagi sebentar lagi.",
+      );
+    },
+  );
 
   it("exports a typed error carrying the code", () => {
     expect(new ApiError("INVALID_IDS")).toMatchObject({

@@ -21,7 +21,9 @@ export class ApiError extends Error {
  * @returns {string}
  */
 export function getApiErrorMessage(code) {
-  return ERROR_MESSAGES[code] ?? "Server lagi sibuk. Coba lagi sebentar lagi.";
+  return Object.prototype.hasOwnProperty.call(ERROR_MESSAGES, code)
+    ? ERROR_MESSAGES[code]
+    : "Server lagi sibuk. Coba lagi sebentar lagi.";
 }
 
 /**
