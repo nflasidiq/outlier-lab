@@ -18,7 +18,7 @@ Outlier Lab membantu membandingkan performa video YouTube dari kumpulan link yan
 
 1. Tempel link video YouTube. Link duplikat dibuang dan link yang tidak valid diberi tahu.
 2. Frontend mengirim ID video ke endpoint `/api/videos`.
-3. Cloudflare Pages Function mengambil data dari YouTube Data API v3. API key hanya disimpan sebagai secret di server.
+3. Cloudflare Worker mengambil data dari YouTube Data API v3. API key hanya disimpan sebagai secret di server.
 4. Browser menghitung median, Viral Score, label, dan rekomendasi. Hasil tidak disimpan di server.
 
 Viral Score membandingkan views sebuah video dengan median views dari video yang kamu tempel. Rekomendasi menggunakan kata kunci judul dan aturan durasi; aplikasi ini **tidak menggunakan AI untuk menganalisis video**.
@@ -28,7 +28,7 @@ Viral Score membandingkan views sebuah video dengan median views dari video yang
 - React dengan JavaScript
 - Vite
 - Tailwind CSS
-- Cloudflare Pages Functions
+- Cloudflare Workers dengan Static Assets
 - YouTube Data API v3
 - Vitest
 
@@ -50,11 +50,11 @@ YOUTUBE_API_KEY=ISI_API_KEY_KAMU_DI_SINI
 
 Jangan masukkan API key ke kode frontend, README, atau Git. File `.dev.vars` sudah masuk `.gitignore`.
 
-Jalankan Pages Function lokal di terminal pertama:
+Jalankan Worker lokal yang melayani API dan static assets di terminal pertama:
 
 ```bash
 npm run build
-npx wrangler pages dev dist --port 8788
+npm run dev:api
 ```
 
 Biarkan proses tersebut tetap berjalan. Buka terminal kedua, lalu jalankan Vite:
@@ -63,7 +63,7 @@ Biarkan proses tersebut tetap berjalan. Buka terminal kedua, lalu jalankan Vite:
 npm run dev
 ```
 
-Buka alamat lokal yang ditampilkan Vite, biasanya `http://localhost:5173/`. Vite meneruskan permintaan `/api` ke Pages Function lokal di port `8788`.
+Buka alamat lokal yang ditampilkan Vite, biasanya `http://localhost:5173/`. Vite meneruskan permintaan `/api` ke Worker lokal di port `8788`.
 
 ## Perintah pemeriksaan
 
@@ -73,15 +73,23 @@ npm run lint
 npm run build
 ```
 
-## Deployment ke Cloudflare Pages
+## Deployment ke Cloudflare Workers
 
-Hubungkan repository ini ke Cloudflare Pages dan gunakan:
+Worker dan static assets dikonfigurasi di `wrangler.jsonc`. Login dan deploy terlebih dahulu:
 
-- **Build command:** `npm run build`
-- **Output directory:** `dist`
-- **Environment variable:** `YOUTUBE_API_KEY`, disimpan sebagai **Secret**
+```bash
+npx wrangler login
+npm run build
+npx wrangler deploy
+```
 
-Setelah deployment tersedia, tambahkan URL aplikasi di bagian ini.
+Lalu tambahkan API key sebagai secret:
+
+```bash
+npx wrangler secret put YOUTUBE_API_KEY
+```
+
+Masukkan nilai API key saat Wrangler meminta secret. Perintah ini langsung membuat versi Worker baru. Jangan taruh key di source code atau commit. Setelah deployment tersedia, tambahkan URL aplikasi di bagian ini.
 
 ## Keterbatasan
 
