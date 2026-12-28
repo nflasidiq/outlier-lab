@@ -1,4 +1,4 @@
-import { THRESHOLDS } from '../config/rules.js'
+import { THRESHOLDS } from "../config/rules.js";
 
 /**
  * @typedef {'VIRAL'|'LUMAYAN'|'NORMAL'|'DI_BAWAH_NORMAL'|'TIDAK_BISA_DIHITUNG'} Label
@@ -10,17 +10,17 @@ import { THRESHOLDS } from '../config/rules.js'
  */
 export function median(numbers) {
   if (numbers.length === 0) {
-    return null
+    return null;
   }
 
-  const sortedNumbers = [...numbers].sort((first, second) => first - second)
-  const middleIndex = Math.floor(sortedNumbers.length / 2)
+  const sortedNumbers = [...numbers].sort((first, second) => first - second);
+  const middleIndex = Math.floor(sortedNumbers.length / 2);
 
   if (sortedNumbers.length % 2 === 1) {
-    return sortedNumbers[middleIndex]
+    return sortedNumbers[middleIndex];
   }
 
-  return (sortedNumbers[middleIndex - 1] + sortedNumbers[middleIndex]) / 2
+  return (sortedNumbers[middleIndex - 1] + sortedNumbers[middleIndex]) / 2;
 }
 
 /**
@@ -29,22 +29,22 @@ export function median(numbers) {
  */
 export function getLabel(score) {
   if (score === null || !Number.isFinite(score)) {
-    return 'TIDAK_BISA_DIHITUNG'
+    return "TIDAK_BISA_DIHITUNG";
   }
 
   if (score >= THRESHOLDS.viral) {
-    return 'VIRAL'
+    return "VIRAL";
   }
 
   if (score >= THRESHOLDS.decent) {
-    return 'LUMAYAN'
+    return "LUMAYAN";
   }
 
   if (score >= THRESHOLDS.normal) {
-    return 'NORMAL'
+    return "NORMAL";
   }
 
-  return 'DI_BAWAH_NORMAL'
+  return "DI_BAWAH_NORMAL";
 }
 
 /**
@@ -56,27 +56,29 @@ export function getLabel(score) {
  * }}
  */
 export function calcViral(items) {
-  const views = items.map((item) => item.views)
-  const medianViews = median(views)
+  const views = items.map((item) => item.views);
+  const medianViews = median(views);
   const average =
     views.length === 0
       ? 0
-      : views.reduce((total, viewCount) => total + viewCount, 0) / views.length
+      : views.reduce((total, viewCount) => total + viewCount, 0) / views.length;
 
   const scoredItems = items.map((item) => {
     const score =
-      medianViews === null || medianViews === 0 ? null : item.views / medianViews
+      medianViews === null || medianViews === 0
+        ? null
+        : item.views / medianViews;
 
     return {
       ...item,
       score,
       label: getLabel(score),
-    }
-  })
+    };
+  });
 
   return {
     median: medianViews,
     average,
     items: scoredItems,
-  }
+  };
 }
