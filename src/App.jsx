@@ -7,7 +7,9 @@ import RecommendationCard from "./components/RecommendationCard.jsx";
 import ResultTable from "./components/ResultTable.jsx";
 import SummaryCards from "./components/SummaryCards.jsx";
 import Tabs from "./components/Tabs.jsx";
+import useChannelAnalysis from "./hooks/useChannelAnalysis.js";
 import useAnalysis from "./hooks/useAnalysis.js";
+import { CHANNEL_VIDEO_LIMITS } from "./config/rules.js";
 import { getApiErrorMessage } from "./lib/api.js";
 
 function LoadingState() {
@@ -36,6 +38,7 @@ function App() {
   const [activeTab, setActiveTab] = useState("long");
   const textareaRefs = useRef({});
   const { tabs, setRawText, analyze, reset } = useAnalysis();
+  const channelAnalysis = useChannelAnalysis();
 
   function renderTabPanel(tab, title) {
     const tabState = tabs[tab];
@@ -126,6 +129,114 @@ function App() {
       <Tabs activeTab={activeTab} onTabChange={setActiveTab} />
       {renderTabPanel("long", "Analisis Long Video")}
       {renderTabPanel("shorts", "Analisis Shorts")}
+      <section className="mt-8 rounded-xl border border-ol-border bg-ol-surface p-5">
+        <h2 className="text-sm font-semibold text-ol-muted">
+          Debug Mode Channel sementara
+        </h2>
+        <label
+          htmlFor="channel-debug-input"
+          className="mt-4 block text-sm text-ol-text"
+        >
+          Link channel atau @handle
+        </label>
+        <input
+          id="channel-debug-input"
+          value={channelAnalysis.state.input}
+          onChange={(event) => channelAnalysis.setInput(event.target.value)}
+          className="mt-2 w-full rounded-lg border border-ol-border bg-ol-surface-2 px-3 py-2 text-sm text-ol-text"
+        />
+        <div className="mt-3 flex flex-wrap gap-2">
+          <label className="sr-only" htmlFor="channel-debug-limit">
+            Jumlah video
+          </label>
+          <select
+            id="channel-debug-limit"
+            value={channelAnalysis.state.limit}
+            onChange={(event) =>
+              channelAnalysis.setLimit(Number(event.target.value))
+            }
+            className="rounded-lg border border-ol-border bg-ol-surface-2 px-3 py-2 text-sm text-ol-text"
+          >
+            {CHANNEL_VIDEO_LIMITS.map((limit) => (
+              <option key={limit} value={limit}>
+                {limit}
+              </option>
+            ))}
+          </select>
+          <select
+            aria-label="Rentang waktu"
+            value={channelAnalysis.windowKey}
+            onChange={(event) =>
+              channelAnalysis.setWindowKey(event.target.value)
+            }
+            className="rounded-lg border border-ol-border bg-ol-surface-2 px-3 py-2 text-sm text-ol-text"
+          >
+            <option value="all">Semua</option>
+            <option value="12m">12 bulan</option>
+            <option value="6m">6 bulan</option>
+            <option value="90d">90 hari</option>
+          </select>
+          <select
+            aria-label="Jenis video"
+            value={channelAnalysis.groupKey}
+            onChange={(event) =>
+              channelAnalysis.setGroupKey(event.target.value)
+            }
+            className="rounded-lg border border-ol-border bg-ol-surface-2 px-3 py-2 text-sm text-ol-text"
+          >
+            <option value="long">Panjang</option>
+            <option value="shorts">Shorts</option>
+          </select>
+          <button
+            type="button"
+            onClick={channelAnalysis.analyze}
+            disabled={["resolving", "loading"].includes(
+              channelAnalysis.state.status,
+            )}
+            className="rounded-lg bg-ol-red-btn px-3 py-2 text-sm font-semibold text-white disabled:opacity-50"
+          >
+            Analisis
+          </button>
+          <button
+            type="button"
+            onClick={channelAnalysis.cancel}
+            disabled={!["resolving", "loading"].includes(
+              channelAnalysis.state.status,
+            )}
+            className="rounded-lg border border-ol-border px-3 py-2 text-sm text-ol-text disabled:opacity-50"
+          >
+            Batal
+          </button>
+          <button
+            type="button"
+            onClick={channelAnalysis.retry}
+            disabled={!["partial", "error"].includes(
+              channelAnalysis.state.status,
+            )}
+            className="rounded-lg border border-ol-border px-3 py-2 text-sm text-ol-text disabled:opacity-50"
+          >
+            Coba lagi
+          </button>
+          <button
+            type="button"
+            onClick={channelAnalysis.reset}
+            className="rounded-lg border border-ol-border px-3 py-2 text-sm text-ol-text"
+          >
+            Reset
+          </button>
+        </div>
+        <pre className="mt-4 max-h-128 overflow-auto rounded-lg bg-ol-bg p-4 text-xs text-ol-text">
+          {JSON.stringify(
+            {
+              ...channelAnalysis.state,
+              skipped: channelAnalysis.skipped,
+              analysis: channelAnalysis.analysis,
+            },
+            null,
+            2,
+          )}
+        </pre>
+      </section>
       <details className="mt-8 rounded-xl border border-ol-border bg-ol-surface p-4">
         <summary className="cursor-pointer font-semibold text-ol-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ol-pink">
           Cara membaca hasil
