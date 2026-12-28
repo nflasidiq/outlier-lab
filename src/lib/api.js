@@ -168,15 +168,11 @@ export async function fetchChannelVideos({ playlistId, pageToken }, signal) {
     params.set("pageToken", pageToken);
   }
 
-  const body = await fetchChannelJson(
-    `/api/channel-videos?${params}`,
-    signal,
-  );
+  const body = await fetchChannelJson(`/api/channel-videos?${params}`, signal);
   if (
     !Array.isArray(body?.items) ||
     body.items.some((item) => typeof item?.id !== "string") ||
-    (body.nextPageToken !== null &&
-      typeof body.nextPageToken !== "string") ||
+    (body.nextPageToken !== null && typeof body.nextPageToken !== "string") ||
     !Number.isInteger(body.skipped) ||
     body.skipped < 0
   ) {

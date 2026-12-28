@@ -175,7 +175,10 @@ function App() {
         />
 
         {channelState.status === "idle" && channelState.input.trim() === "" && (
-          <p role="status" className="rounded-lg bg-ol-surface-2 p-3 text-sm text-ol-muted">
+          <p
+            role="status"
+            className="rounded-lg bg-ol-surface-2 p-3 text-sm text-ol-muted"
+          >
             Tempel link channel atau @handle untuk memulai analisis.
           </p>
         )}
@@ -239,14 +242,17 @@ function App() {
 
         {channel && (
           <p className="text-xs leading-relaxed text-ol-muted">
-            Shorts diperkirakan dari durasi video ≤180 detik. Video yang
-            berumur kurang dari 7 hari masih berjalan: tetap terlihat, tetapi
-            belum ikut hitungan median atau outlier.
+            Shorts diperkirakan dari durasi video ≤180 detik. Video yang berumur
+            kurang dari 7 hari masih berjalan: tetap terlihat, tetapi belum ikut
+            hitungan median atau outlier.
           </p>
         )}
 
         {channelHasResults && channel && channelState.videos.length === 0 && (
-          <p role="status" className="rounded-lg bg-ol-surface-2 p-4 text-sm text-ol-muted">
+          <p
+            role="status"
+            className="rounded-lg bg-ol-surface-2 p-4 text-sm text-ol-muted"
+          >
             {channelAnalysis.skipped > 0
               ? `Tidak ada video yang bisa dianalisis. ${channelAnalysis.skipped} video dilewati karena mungkin private atau sudah dihapus.`
               : "Channel ini belum memiliki video yang bisa dianalisis."}
@@ -257,25 +263,23 @@ function App() {
           channel &&
           channelState.videos.length > 0 &&
           analysis.stats.totalCount === 0 && (
-            <p role="status" className="rounded-lg bg-ol-surface-2 p-4 text-sm text-ol-muted">
+            <p
+              role="status"
+              className="rounded-lg bg-ol-surface-2 p-4 text-sm text-ol-muted"
+            >
               Tidak ada video pada kelompok/rentang ini.
             </p>
           )}
 
         {channelHasResults && channel && (
           <div className="space-y-5">
-            {channelState.videos.length > 0 &&
-            analysis.stats.totalCount > 0 ? (
+            {channelState.videos.length > 0 && analysis.stats.totalCount > 0 ? (
               <>
                 <ConclusionPanel
                   analysis={analysis}
                   groupKey={channelAnalysis.groupKey}
                 />
-                <ResultTable
-                  rows={analysis.rows}
-                  missing={[]}
-                  channelMode
-                />
+                <ResultTable rows={analysis.rows} missing={[]} channelMode />
               </>
             ) : null}
             <ChannelActions

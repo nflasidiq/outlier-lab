@@ -107,11 +107,7 @@ async function fetchYouTubeJson(resource, parameters, env) {
   if (!upstreamResponse.ok) {
     if (upstreamResponse.status === 403 && isQuotaExceeded(data)) {
       return {
-        error: errorResponse(
-          503,
-          "QUOTA_EXCEEDED",
-          "Kuota YouTube API habis.",
-        ),
+        error: errorResponse(503, "QUOTA_EXCEEDED", "Kuota YouTube API habis."),
       };
     }
 
@@ -271,11 +267,7 @@ async function getChannel(request, env) {
   }
 
   if (result.data.items.length === 0) {
-    return errorResponse(
-      404,
-      "CHANNEL_NOT_FOUND",
-      "Channel tidak ditemukan.",
-    );
+    return errorResponse(404, "CHANNEL_NOT_FOUND", "Channel tidak ditemukan.");
   }
 
   const channelData = result.data.items[0];
@@ -303,8 +295,7 @@ async function getChannel(request, env) {
     id,
     title: snippet.title ?? "",
     handle:
-      typeof snippet.customUrl === "string" &&
-      snippet.customUrl.startsWith("@")
+      typeof snippet.customUrl === "string" && snippet.customUrl.startsWith("@")
         ? snippet.customUrl
         : null,
     thumbnail:
@@ -326,9 +317,7 @@ function getChannelVideosParameters(searchParams) {
   const entries = [...searchParams.entries()];
   const allowedNames = ["playlistId", "pageToken"];
   if (
-    entries.some(
-      ([name]) => !allowedNames.includes(name),
-    ) ||
+    entries.some(([name]) => !allowedNames.includes(name)) ||
     entries.filter(([name]) => name === "playlistId").length !== 1 ||
     entries.filter(([name]) => name === "pageToken").length > 1
   ) {
@@ -418,7 +407,11 @@ async function getChannelVideos(request, env) {
   const returnedIds = new Set(items.map((video) => video.id));
   const skipped = playlistEntries.filter((entry) => {
     const id = entry?.contentDetails?.videoId;
-    return typeof id !== "string" || !VIDEO_ID_PATTERN.test(id) || !returnedIds.has(id);
+    return (
+      typeof id !== "string" ||
+      !VIDEO_ID_PATTERN.test(id) ||
+      !returnedIds.has(id)
+    );
   }).length;
 
   return jsonResponse(

@@ -75,10 +75,7 @@ export default function ChannelInput({
         >
           {isBusy ? (
             <span className="inline-flex items-center gap-2">
-              <span
-                aria-hidden="true"
-                className="motion-safe:animate-spin"
-              >
+              <span aria-hidden="true" className="motion-safe:animate-spin">
                 ◌
               </span>
               MENGAMBIL DATA...

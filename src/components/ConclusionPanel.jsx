@@ -9,13 +9,14 @@ function formatNumber(value) {
 }
 
 function formatPercent(value) {
-  return value === null || value === undefined
-    ? "-"
-    : `${value.toFixed(1)}%`;
+  return value === null || value === undefined ? "-" : `${value.toFixed(1)}%`;
 }
 
 function videoUrl(video) {
-  return video.url ?? `https://www.youtube.com/watch?v=${encodeURIComponent(video.id)}`;
+  return (
+    video.url ??
+    `https://www.youtube.com/watch?v=${encodeURIComponent(video.id)}`
+  );
 }
 
 function SmallSample({ count }) {
@@ -65,7 +66,9 @@ export default function ConclusionPanel({ analysis, groupKey }) {
             <p className="text-xs text-ol-muted">sampel n={stats.count}</p>
           </article>
           <article className="rounded-lg border border-ol-border bg-ol-surface p-3">
-            <h4 className="text-xs font-semibold text-ol-muted">Median views</h4>
+            <h4 className="text-xs font-semibold text-ol-muted">
+              Median views
+            </h4>
             <p className="mt-1 text-lg font-bold tabular-nums text-ol-text">
               {formatNumber(stats.median)}
             </p>
@@ -94,7 +97,10 @@ export default function ConclusionPanel({ analysis, groupKey }) {
 
       <section aria-labelledby="channel-patterns-title" className="space-y-2">
         <h3 id="channel-patterns-title" className="font-semibold text-ol-text">
-          Pola terbaik <span className="text-xs text-ol-muted">(sampel n={stats.count})</span>
+          Pola terbaik{" "}
+          <span className="text-xs text-ol-muted">
+            (sampel n={stats.count})
+          </span>
         </h3>
         {patterns.length > 0 ? (
           <ol className="space-y-2">
@@ -170,7 +176,9 @@ export default function ConclusionPanel({ analysis, groupKey }) {
           className="font-semibold text-ol-text"
         >
           Kandidat dibuat ulang{" "}
-          <span className="text-xs text-ol-muted">(sampel n={stats.count})</span>
+          <span className="text-xs text-ol-muted">
+            (sampel n={stats.count})
+          </span>
         </h3>
         <RedoCandidates candidates={candidates} />
       </section>
@@ -182,8 +190,9 @@ export default function ConclusionPanel({ analysis, groupKey }) {
         {trend.status === "available" ? (
           <p className="text-sm text-ol-muted">
             Median views: {formatNumber(trend.recentMedian)} (90 hari terakhir,
-            n={trend.recentCount}) dibanding {formatNumber(trend.previousMedian)}{" "}
-            (90 hari sebelumnya, n={trend.previousCount});{" "}
+            n={trend.recentCount}) dibanding{" "}
+            {formatNumber(trend.previousMedian)} (90 hari sebelumnya, n=
+            {trend.previousCount});{" "}
             {trend.changePercent >= 0 ? "naik" : "turun"}{" "}
             {formatPercent(Math.abs(trend.changePercent))}.
           </p>

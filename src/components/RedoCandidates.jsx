@@ -1,7 +1,10 @@
 const NUMBER_FORMATTER = new Intl.NumberFormat("id-ID");
 
 function videoUrl(video) {
-  return video.url ?? `https://www.youtube.com/watch?v=${encodeURIComponent(video.id)}`;
+  return (
+    video.url ??
+    `https://www.youtube.com/watch?v=${encodeURIComponent(video.id)}`
+  );
 }
 
 function CandidateList({ title, videos, emptyText }) {

@@ -21,7 +21,10 @@ function formatDate(value) {
 }
 
 function videoUrl(video) {
-  return video.url ?? `https://www.youtube.com/watch?v=${encodeURIComponent(video.id)}`;
+  return (
+    video.url ??
+    `https://www.youtube.com/watch?v=${encodeURIComponent(video.id)}`
+  );
 }
 
 export default function ResultTable({
@@ -50,7 +53,7 @@ export default function ResultTable({
       <div className="overflow-x-auto rounded-xl border border-ol-border">
         <table
           className={`w-full ${
-            channelMode ? "min-w-[900px]" : "min-w-175"
+            channelMode ? "min-w-225" : "min-w-175"
           } border-collapse text-left text-sm`}
         >
           <thead className="bg-ol-surface-2 text-xs uppercase text-ol-muted">
@@ -92,7 +95,10 @@ export default function ResultTable({
               ))}
               {channelMode && (
                 <>
-                  <th scope="col" className="whitespace-nowrap px-3 py-3 font-semibold">
+                  <th
+                    scope="col"
+                    className="whitespace-nowrap px-3 py-3 font-semibold"
+                  >
                     Views/hari
                   </th>
                   <th
@@ -146,14 +152,14 @@ export default function ResultTable({
                       </a>
                       {Array.isArray(video.warnings) &&
                         video.warnings.length > 0 && (
-                        <span
-                          title="Kemungkinan salah tab"
-                          className="mt-1 inline-block text-xs text-ol-yellow"
-                        >
-                          <span aria-hidden="true">⚠️ </span>
-                          Kemungkinan salah tab
-                        </span>
-                      )}
+                          <span
+                            title="Kemungkinan salah tab"
+                            className="mt-1 inline-block text-xs text-ol-yellow"
+                          >
+                            <span aria-hidden="true">⚠️ </span>
+                            Kemungkinan salah tab
+                          </span>
+                        )}
                       {channelMode && video.isRunning && (
                         <span className="mt-1 inline-block rounded-full border border-ol-yellow/40 bg-ol-yellow/10 px-2 py-1 text-xs font-semibold text-ol-yellow">
                           Masih berjalan — belum ikut hitungan

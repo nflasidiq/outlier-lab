@@ -29,10 +29,10 @@ export default function ChannelHeader({ channel }) {
         <h2 className="truncate text-base font-bold text-ol-text">
           {channel.title}
         </h2>
-        <p className="mt-1 break-words text-sm text-ol-muted">
+        <p className="mt-1 wrap-break-word text-sm text-ol-muted">
           {channel.handle ? `${channel.handle} · ` : ""}
-          {NUMBER_FORMATTER.format(channel.videoCount)} video · {subscriberCount}{" "}
-          subscriber
+          {NUMBER_FORMATTER.format(channel.videoCount)} video ·{" "}
+          {subscriberCount} subscriber
         </p>
       </div>
     </section>

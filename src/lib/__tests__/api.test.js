@@ -240,7 +240,10 @@ describe("getApiErrorMessage", () => {
       "INVALID_PARAMS",
       "Format permintaan channel tidak valid. Periksa link channel lalu coba lagi.",
     ],
-    ["CHANNEL_NOT_FOUND", "Channel tidak ditemukan. Periksa link atau handle-nya."],
+    [
+      "CHANNEL_NOT_FOUND",
+      "Channel tidak ditemukan. Periksa link atau handle-nya.",
+    ],
     [
       "UNSUPPORTED_CHANNEL_URL",
       "Link /c/ belum bisa dipakai. Buka channel di YouTube, lalu salin link yang berawalan @ dari address bar.",

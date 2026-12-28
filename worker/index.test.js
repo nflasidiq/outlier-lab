@@ -243,10 +243,9 @@ describe("Worker routes", () => {
   it("looks up a channel by handle and caches the successful response", async () => {
     const upstreamFetch = vi.fn(
       async () =>
-        new Response(
-          JSON.stringify({ items: [makeChannelItem()] }),
-          { status: 200 },
-        ),
+        new Response(JSON.stringify({ items: [makeChannelItem()] }), {
+          status: 200,
+        }),
     );
     vi.stubGlobal("fetch", upstreamFetch);
 
@@ -281,10 +280,9 @@ describe("Worker routes", () => {
   it("looks up a channel by ID and permits an omitted @ on handles", async () => {
     const upstreamFetch = vi.fn(
       async () =>
-        new Response(
-          JSON.stringify({ items: [makeChannelItem()] }),
-          { status: 200 },
-        ),
+        new Response(JSON.stringify({ items: [makeChannelItem()] }), {
+          status: 200,
+        }),
     );
     vi.stubGlobal("fetch", upstreamFetch);
 
@@ -299,9 +297,9 @@ describe("Worker routes", () => {
 
     expect(idResponse.status).toBe(200);
     expect(handleResponse.status).toBe(200);
-    expect(
-      new URL(upstreamFetch.mock.calls[0][0]).searchParams.get("id"),
-    ).toBe(CHANNEL_ID);
+    expect(new URL(upstreamFetch.mock.calls[0][0]).searchParams.get("id")).toBe(
+      CHANNEL_ID,
+    );
     expect(
       new URL(upstreamFetch.mock.calls[1][0]).searchParams.get("forHandle"),
     ).toBe("@testchannel");
@@ -311,10 +309,9 @@ describe("Worker routes", () => {
   it("accepts Unicode handles and maps legacy usernames to forUsername", async () => {
     const upstreamFetch = vi.fn(
       async () =>
-        new Response(
-          JSON.stringify({ items: [makeChannelItem()] }),
-          { status: 200 },
-        ),
+        new Response(JSON.stringify({ items: [makeChannelItem()] }), {
+          status: 200,
+        }),
     );
     vi.stubGlobal("fetch", upstreamFetch);
 

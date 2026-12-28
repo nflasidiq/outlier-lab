@@ -1,11 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { formatCopyChannelResult } from "../lib/formatCopyChannelResult.js";
 
-export default function ChannelActions({
-  channel,
-  analysis,
-  options,
-}) {
+export default function ChannelActions({ channel, analysis, options }) {
   const [copyStatus, setCopyStatus] = useState("");
   const resetTimer = useRef(null);
 

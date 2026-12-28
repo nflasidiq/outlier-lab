@@ -19,9 +19,7 @@ function formatNumber(value) {
 }
 
 function formatPercent(value) {
-  return value === null || value === undefined
-    ? "-"
-    : `${value.toFixed(1)}%`;
+  return value === null || value === undefined ? "-" : `${value.toFixed(1)}%`;
 }
 
 function formatScore(value) {
