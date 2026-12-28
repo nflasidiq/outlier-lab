@@ -1,15 +1,21 @@
 import { useRef, useState } from "react";
 import ActionButtons from "./components/ActionButtons.jsx";
+import ChannelActions from "./components/ChannelActions.jsx";
+import ChannelHeader from "./components/ChannelHeader.jsx";
+import ChannelInput from "./components/ChannelInput.jsx";
+import ConclusionPanel from "./components/ConclusionPanel.jsx";
 import Header from "./components/Header.jsx";
 import LinkInput from "./components/LinkInput.jsx";
 import NoticeList from "./components/NoticeList.jsx";
+import ProgressBar from "./components/ProgressBar.jsx";
 import RecommendationCard from "./components/RecommendationCard.jsx";
+import TypeSelector from "./components/TypeSelector.jsx";
 import ResultTable from "./components/ResultTable.jsx";
 import SummaryCards from "./components/SummaryCards.jsx";
 import Tabs from "./components/Tabs.jsx";
+import WindowSelector from "./components/WindowSelector.jsx";
 import useChannelAnalysis from "./hooks/useChannelAnalysis.js";
 import useAnalysis from "./hooks/useAnalysis.js";
-import { CHANNEL_VIDEO_LIMITS } from "./config/rules.js";
 import { getApiErrorMessage } from "./lib/api.js";
 
 function LoadingState() {
@@ -39,6 +45,11 @@ function App() {
   const textareaRefs = useRef({});
   const { tabs, setRawText, analyze, reset } = useAnalysis();
   const channelAnalysis = useChannelAnalysis();
+  const channelState = channelAnalysis.state;
+  const channelBusy = ["resolving", "loading"].includes(channelState.status);
+  const channelHasResults = ["success", "partial"].includes(
+    channelState.status,
+  );
 
   function renderTabPanel(tab, title) {
     const tabState = tabs[tab];
@@ -123,120 +134,174 @@ function App() {
     );
   }
 
+  function renderChannelPanel() {
+    const channel = channelState.channel;
+    const analysis = channelAnalysis.analysis;
+
+    return (
+      <section
+        id="channel-panel"
+        role="tabpanel"
+        aria-labelledby="channel-tab"
+        tabIndex={0}
+        hidden={activeTab !== "channel"}
+        className="mt-6 min-h-32 space-y-5 rounded-xl border border-ol-border bg-ol-surface p-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ol-pink sm:p-5"
+      >
+        <div>
+          <h2 className="text-sm font-semibold text-ol-muted">
+            Analisis Mode Channel
+          </h2>
+          <p className="mt-1 text-sm text-ol-muted">
+            Tarik video terbaru, lalu bandingkan performa Video Panjang dan
+            Shorts secara terpisah.
+          </p>
+        </div>
+
+        <ChannelInput
+          input={channelState.input}
+          limit={channelState.limit}
+          channel={channel}
+          isBusy={channelBusy}
+          onInputChange={channelAnalysis.setInput}
+          onLimitChange={channelAnalysis.setLimit}
+          onAnalyze={channelAnalysis.analyze}
+        />
+
+        <ProgressBar
+          status={channelState.status}
+          progress={channelState.progress}
+          requestedLimit={channelState.limit}
+          onCancel={channelAnalysis.cancel}
+        />
+
+        {channelState.status === "idle" && channelState.input.trim() === "" && (
+          <p role="status" className="rounded-lg bg-ol-surface-2 p-3 text-sm text-ol-muted">
+            Tempel link channel atau @handle untuk memulai analisis.
+          </p>
+        )}
+
+        {channelState.status === "error" && (
+          <div
+            role="alert"
+            aria-live="assertive"
+            className="rounded-lg border border-ol-pink/50 bg-ol-pink/10 p-4"
+          >
+            <p className="text-sm text-ol-text">
+              {getApiErrorMessage(channelState.errorCode)}
+            </p>
+            <button
+              type="button"
+              onClick={channelAnalysis.retry}
+              className="mt-3 min-h-11 rounded-lg bg-ol-red-btn px-4 py-2 text-sm font-semibold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ol-pink"
+            >
+              Coba lagi
+            </button>
+          </div>
+        )}
+
+        {channelState.status === "partial" && (
+          <div
+            role="status"
+            aria-live="polite"
+            className="rounded-lg border border-ol-yellow/40 bg-ol-yellow/10 p-4"
+          >
+            <p className="text-sm text-ol-text">
+              {channelState.errorCode
+                ? `Berhenti di ${channelState.progress.loaded} video karena error. Data yang berhasil tetap dianalisis. ${getApiErrorMessage(channelState.errorCode)}`
+                : `Pengambilan dihentikan setelah ${channelState.progress.loaded} video. Data yang berhasil tetap dianalisis.`}
+            </p>
+            <button
+              type="button"
+              onClick={channelAnalysis.retry}
+              className="mt-3 min-h-11 rounded-lg border border-ol-border bg-ol-surface px-4 py-2 text-sm font-semibold text-ol-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ol-pink"
+            >
+              Coba lagi
+            </button>
+          </div>
+        )}
+
+        {channel && <ChannelHeader channel={channel} />}
+
+        {channel && (
+          <div className="grid gap-4 rounded-lg border border-ol-border p-4 lg:grid-cols-[1.2fr_1fr]">
+            <WindowSelector
+              value={channelAnalysis.windowKey}
+              onChange={channelAnalysis.setWindowKey}
+              disabled={channelBusy}
+            />
+            <TypeSelector
+              value={channelAnalysis.groupKey}
+              onChange={channelAnalysis.setGroupKey}
+              disabled={channelBusy}
+            />
+          </div>
+        )}
+
+        {channel && (
+          <p className="text-xs leading-relaxed text-ol-muted">
+            Shorts diperkirakan dari durasi video ≤180 detik. Video yang
+            berumur kurang dari 7 hari masih berjalan: tetap terlihat, tetapi
+            belum ikut hitungan median atau outlier.
+          </p>
+        )}
+
+        {channelHasResults && channel && channelState.videos.length === 0 && (
+          <p role="status" className="rounded-lg bg-ol-surface-2 p-4 text-sm text-ol-muted">
+            {channelAnalysis.skipped > 0
+              ? `Tidak ada video yang bisa dianalisis. ${channelAnalysis.skipped} video dilewati karena mungkin private atau sudah dihapus.`
+              : "Channel ini belum memiliki video yang bisa dianalisis."}
+          </p>
+        )}
+
+        {channelHasResults &&
+          channel &&
+          channelState.videos.length > 0 &&
+          analysis.stats.totalCount === 0 && (
+            <p role="status" className="rounded-lg bg-ol-surface-2 p-4 text-sm text-ol-muted">
+              Tidak ada video pada kelompok/rentang ini.
+            </p>
+          )}
+
+        {channelHasResults && channel && (
+          <div className="space-y-5">
+            {channelState.videos.length > 0 &&
+            analysis.stats.totalCount > 0 ? (
+              <>
+                <ConclusionPanel
+                  analysis={analysis}
+                  groupKey={channelAnalysis.groupKey}
+                />
+                <ResultTable
+                  rows={analysis.rows}
+                  missing={[]}
+                  channelMode
+                />
+              </>
+            ) : null}
+            <ChannelActions
+              channel={channel}
+              analysis={analysis}
+              options={{
+                windowKey: channelAnalysis.windowKey,
+                groupKey: channelAnalysis.groupKey,
+                loaded: channelState.videos.length,
+                skipped: channelAnalysis.skipped,
+                limit: channelState.limit,
+              }}
+            />
+          </div>
+        )}
+      </section>
+    );
+  }
+
   return (
     <main className="mx-auto min-h-screen w-full max-w-200 px-4 py-8 sm:px-6 sm:py-10">
       <Header />
       <Tabs activeTab={activeTab} onTabChange={setActiveTab} />
       {renderTabPanel("long", "Analisis Long Video")}
       {renderTabPanel("shorts", "Analisis Shorts")}
-      <section className="mt-8 rounded-xl border border-ol-border bg-ol-surface p-5">
-        <h2 className="text-sm font-semibold text-ol-muted">
-          Debug Mode Channel sementara
-        </h2>
-        <label
-          htmlFor="channel-debug-input"
-          className="mt-4 block text-sm text-ol-text"
-        >
-          Link channel atau @handle
-        </label>
-        <input
-          id="channel-debug-input"
-          value={channelAnalysis.state.input}
-          onChange={(event) => channelAnalysis.setInput(event.target.value)}
-          className="mt-2 w-full rounded-lg border border-ol-border bg-ol-surface-2 px-3 py-2 text-sm text-ol-text"
-        />
-        <div className="mt-3 flex flex-wrap gap-2">
-          <label className="sr-only" htmlFor="channel-debug-limit">
-            Jumlah video
-          </label>
-          <select
-            id="channel-debug-limit"
-            value={channelAnalysis.state.limit}
-            onChange={(event) =>
-              channelAnalysis.setLimit(Number(event.target.value))
-            }
-            className="rounded-lg border border-ol-border bg-ol-surface-2 px-3 py-2 text-sm text-ol-text"
-          >
-            {CHANNEL_VIDEO_LIMITS.map((limit) => (
-              <option key={limit} value={limit}>
-                {limit}
-              </option>
-            ))}
-          </select>
-          <select
-            aria-label="Rentang waktu"
-            value={channelAnalysis.windowKey}
-            onChange={(event) =>
-              channelAnalysis.setWindowKey(event.target.value)
-            }
-            className="rounded-lg border border-ol-border bg-ol-surface-2 px-3 py-2 text-sm text-ol-text"
-          >
-            <option value="all">Semua</option>
-            <option value="12m">12 bulan</option>
-            <option value="6m">6 bulan</option>
-            <option value="90d">90 hari</option>
-          </select>
-          <select
-            aria-label="Jenis video"
-            value={channelAnalysis.groupKey}
-            onChange={(event) =>
-              channelAnalysis.setGroupKey(event.target.value)
-            }
-            className="rounded-lg border border-ol-border bg-ol-surface-2 px-3 py-2 text-sm text-ol-text"
-          >
-            <option value="long">Panjang</option>
-            <option value="shorts">Shorts</option>
-          </select>
-          <button
-            type="button"
-            onClick={channelAnalysis.analyze}
-            disabled={["resolving", "loading"].includes(
-              channelAnalysis.state.status,
-            )}
-            className="rounded-lg bg-ol-red-btn px-3 py-2 text-sm font-semibold text-white disabled:opacity-50"
-          >
-            Analisis
-          </button>
-          <button
-            type="button"
-            onClick={channelAnalysis.cancel}
-            disabled={!["resolving", "loading"].includes(
-              channelAnalysis.state.status,
-            )}
-            className="rounded-lg border border-ol-border px-3 py-2 text-sm text-ol-text disabled:opacity-50"
-          >
-            Batal
-          </button>
-          <button
-            type="button"
-            onClick={channelAnalysis.retry}
-            disabled={!["partial", "error"].includes(
-              channelAnalysis.state.status,
-            )}
-            className="rounded-lg border border-ol-border px-3 py-2 text-sm text-ol-text disabled:opacity-50"
-          >
-            Coba lagi
-          </button>
-          <button
-            type="button"
-            onClick={channelAnalysis.reset}
-            className="rounded-lg border border-ol-border px-3 py-2 text-sm text-ol-text"
-          >
-            Reset
-          </button>
-        </div>
-        <pre className="mt-4 max-h-128 overflow-auto rounded-lg bg-ol-bg p-4 text-xs text-ol-text">
-          {JSON.stringify(
-            {
-              ...channelAnalysis.state,
-              skipped: channelAnalysis.skipped,
-              analysis: channelAnalysis.analysis,
-            },
-            null,
-            2,
-          )}
-        </pre>
-      </section>
+      {renderChannelPanel()}
       <details className="mt-8 rounded-xl border border-ol-border bg-ol-surface p-4">
         <summary className="cursor-pointer font-semibold text-ol-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ol-pink">
           Cara membaca hasil

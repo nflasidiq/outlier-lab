@@ -1,8 +1,9 @@
 import { useRef } from "react";
 
 const TABS = [
-  { id: "long", label: "LONG VIDEO", icon: "📺" },
-  { id: "shorts", label: "SHORTS VIDEO", icon: "📱" },
+  { id: "long", label: "LONG VIDEO", shortLabel: "LONG", icon: "📺" },
+  { id: "shorts", label: "SHORTS VIDEO", shortLabel: "SHORTS", icon: "📱" },
+  { id: "channel", label: "CHANNEL", shortLabel: "CHANNEL", icon: "🎬" },
 ];
 
 export default function Tabs({ activeTab, onTabChange }) {
@@ -31,9 +32,9 @@ export default function Tabs({ activeTab, onTabChange }) {
 
   return (
     <div
-      className="grid grid-cols-2 gap-2 rounded-xl border border-ol-border bg-ol-surface p-2"
+      className="grid grid-cols-3 gap-2 rounded-xl border border-ol-border bg-ol-surface p-2"
       role="tablist"
-      aria-label="Pilih jenis video"
+      aria-label="Pilih mode analisis"
     >
       {TABS.map((tab, index) => {
         const isActive = activeTab === tab.id;
@@ -59,7 +60,8 @@ export default function Tabs({ activeTab, onTabChange }) {
             }`}
           >
             <span aria-hidden="true">{tab.icon} </span>
-            {tab.label}
+            <span className="hidden sm:inline">{tab.label}</span>
+            <span className="sm:hidden">{tab.shortLabel}</span>
           </button>
         );
       })}

@@ -20,10 +20,19 @@ function formatDate(value) {
   return Number.isNaN(date.getTime()) ? "-" : DATE_FORMATTER.format(date);
 }
 
-export default function ResultTable({ rows, missing }) {
+function videoUrl(video) {
+  return video.url ?? `https://www.youtube.com/watch?v=${encodeURIComponent(video.id)}`;
+}
+
+export default function ResultTable({
+  rows,
+  missing = [],
+  channelMode = false,
+}) {
   const [sortKey, setSortKey] = useState("score");
   const [direction, setDirection] = useState("desc");
   const sortedRows = sortVideos(rows, sortKey, direction);
+  const columnCount = channelMode ? 9 : 6;
 
   function changeSort(nextKey) {
     if (nextKey === sortKey) {
@@ -39,7 +48,11 @@ export default function ResultTable({ rows, missing }) {
     <section aria-label="Daftar hasil video">
       <h2 className="mb-3 text-sm font-semibold text-ol-muted">Hasil video</h2>
       <div className="overflow-x-auto rounded-xl border border-ol-border">
-        <table className="w-full min-w-175 border-collapse text-left text-sm">
+        <table
+          className={`w-full ${
+            channelMode ? "min-w-[900px]" : "min-w-175"
+          } border-collapse text-left text-sm`}
+        >
           <thead className="bg-ol-surface-2 text-xs uppercase text-ol-muted">
             <tr>
               <th scope="col" className="px-3 py-3 font-semibold">
@@ -77,6 +90,22 @@ export default function ResultTable({ rows, missing }) {
                   </button>
                 </th>
               ))}
+              {channelMode && (
+                <>
+                  <th scope="col" className="whitespace-nowrap px-3 py-3 font-semibold">
+                    Views/hari
+                  </th>
+                  <th
+                    scope="col"
+                    className="hidden whitespace-nowrap px-3 py-3 font-semibold sm:table-cell"
+                  >
+                    Umur
+                  </th>
+                  <th scope="col" className="px-3 py-3 font-semibold">
+                    Pola
+                  </th>
+                </>
+              )}
               <th scope="col" className="px-3 py-3 font-semibold">
                 Label
               </th>
@@ -107,7 +136,7 @@ export default function ResultTable({ rows, missing }) {
                     )}
                     <div className="min-w-0">
                       <a
-                        href={video.url}
+                        href={videoUrl(video)}
                         target="_blank"
                         rel="noopener noreferrer"
                         title={video.title}
@@ -115,13 +144,19 @@ export default function ResultTable({ rows, missing }) {
                       >
                         {video.title}
                       </a>
-                      {video.warnings.length > 0 && (
+                      {Array.isArray(video.warnings) &&
+                        video.warnings.length > 0 && (
                         <span
                           title="Kemungkinan salah tab"
                           className="mt-1 inline-block text-xs text-ol-yellow"
                         >
                           <span aria-hidden="true">⚠️ </span>
                           Kemungkinan salah tab
+                        </span>
+                      )}
+                      {channelMode && video.isRunning && (
+                        <span className="mt-1 inline-block rounded-full border border-ol-yellow/40 bg-ol-yellow/10 px-2 py-1 text-xs font-semibold text-ol-yellow">
+                          Masih berjalan — belum ikut hitungan
                         </span>
                       )}
                     </div>
@@ -133,9 +168,30 @@ export default function ResultTable({ rows, missing }) {
                 <td className="whitespace-nowrap px-3 py-3 tabular-nums text-ol-text">
                   {NUMBER_FORMATTER.format(video.views)}
                 </td>
+                {channelMode && (
+                  <>
+                    <td className="whitespace-nowrap px-3 py-3 tabular-nums text-ol-text">
+                      {video.viewsPerDay === null
+                        ? "-"
+                        : NUMBER_FORMATTER.format(
+                            Math.round(video.viewsPerDay),
+                          )}
+                    </td>
+                    <td className="hidden whitespace-nowrap px-3 py-3 tabular-nums text-ol-muted sm:table-cell">
+                      {video.ageDays === null
+                        ? "-"
+                        : `${video.ageDays.toFixed(1)} hari`}
+                    </td>
+                  </>
+                )}
                 <td className="whitespace-nowrap px-3 py-3 tabular-nums text-ol-text">
                   {video.score === null ? "-" : `${video.score.toFixed(1)}x`}
                 </td>
+                {channelMode && (
+                  <td className="whitespace-nowrap px-3 py-3 text-ol-muted">
+                    {video.pattern ?? "-"}
+                  </td>
+                )}
                 <td className="px-3 py-3">
                   <Badge label={video.label} />
                 </td>
@@ -147,7 +203,7 @@ export default function ResultTable({ rows, missing }) {
                 className="bg-ol-bg/70 text-sm text-ol-muted"
               >
                 <td className="px-3 py-3">-</td>
-                <td colSpan={5} className="px-3 py-3">
+                <td colSpan={columnCount - 1} className="px-3 py-3">
                   <a
                     href={video.url}
                     target="_blank"
@@ -164,7 +220,10 @@ export default function ResultTable({ rows, missing }) {
             ))}
             {sortedRows.length === 0 && missing.length === 0 && (
               <tr>
-                <td colSpan={6} className="px-3 py-6 text-center text-ol-muted">
+                <td
+                  colSpan={columnCount}
+                  className="px-3 py-6 text-center text-ol-muted"
+                >
                   Belum ada video yang bisa ditampilkan.
                 </td>
               </tr>
